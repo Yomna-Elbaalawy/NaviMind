@@ -1,0 +1,1062 @@
+{
+ "description": "Recreated test routes (NOT the original 50 hand-curated routes of thesis Section 6.5, which are not available). Expected costs computed with an independent Dijkstra search (tests/reference_dijkstra.py). Exits used in the emergency cases are assumed points at both ends of the floor-3 corridor.",
+ "cases": [
+  {
+   "id": "R01",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    159
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     359
+    ]
+   ],
+   "note": "room 357 to room 353",
+   "expected_cost": 244.0
+  },
+  {
+   "id": "R02",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    463
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     159
+    ]
+   ],
+   "note": "room 350 to room 357",
+   "expected_cost": 348.0
+  },
+  {
+   "id": "R03",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    463
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     396
+    ]
+   ],
+   "note": "room 350 to room 352",
+   "expected_cost": 111.0
+  },
+  {
+   "id": "R04",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    463
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     433
+    ]
+   ],
+   "note": "room 350 to room 351",
+   "expected_cost": 74.0
+  },
+  {
+   "id": "R05",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    37,
+    46
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     285
+    ]
+   ],
+   "note": "corridor to room 355",
+   "expected_cost": 268.0
+  },
+  {
+   "id": "R06",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    159
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     322
+    ]
+   ],
+   "note": "room 357 to room 354",
+   "expected_cost": 207.0
+  },
+  {
+   "id": "R07",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    433
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     84
+    ]
+   ],
+   "note": "room 351 to room 358",
+   "expected_cost": 393.0
+  },
+  {
+   "id": "R08",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    37,
+    133
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     359
+    ]
+   ],
+   "note": "corridor to room 353",
+   "expected_cost": 255.0
+  },
+  {
+   "id": "R09",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    359
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     463
+    ]
+   ],
+   "note": "room 353 to room 350",
+   "expected_cost": 148.0
+  },
+  {
+   "id": "R10",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    463
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     159
+    ]
+   ],
+   "note": "room 350 to room 357",
+   "expected_cost": 348.0
+  },
+  {
+   "id": "R11",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    37,
+    77
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     322
+    ]
+   ],
+   "note": "corridor to room 354",
+   "expected_cost": 274.0
+  },
+  {
+   "id": "R12",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    322
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     84
+    ]
+   ],
+   "note": "room 354 to room 358",
+   "expected_cost": 282.0
+  },
+  {
+   "id": "R13",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    199
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     459
+    ]
+   ],
+   "note": "room 457 to room 450",
+   "expected_cost": 320.0
+  },
+  {
+   "id": "R14",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    54
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     235
+    ]
+   ],
+   "note": "room 461 to room 456",
+   "expected_cost": 227.0
+  },
+  {
+   "id": "R15",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    308
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     272
+    ]
+   ],
+   "note": "room 454 to room 455",
+   "expected_cost": 82.0
+  },
+  {
+   "id": "R16",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    235
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     308
+    ]
+   ],
+   "note": "room 456 to room 454",
+   "expected_cost": 119.0
+  },
+  {
+   "id": "R17",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    348
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     272
+    ]
+   ],
+   "note": "room 453 to room 455",
+   "expected_cost": 122.0
+  },
+  {
+   "id": "R18",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    308
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     163
+    ]
+   ],
+   "note": "room 454 to room 458",
+   "expected_cost": 191.0
+  },
+  {
+   "id": "R19",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    348
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     272
+    ]
+   ],
+   "note": "room 453 to room 455",
+   "expected_cost": 122.0
+  },
+  {
+   "id": "R20",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    459
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     18
+    ]
+   ],
+   "note": "room 450 to room 462",
+   "expected_cost": 501.0
+  },
+  {
+   "id": "R21",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    459
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     90
+    ]
+   ],
+   "note": "room 450 to room 460",
+   "expected_cost": 429.0
+  },
+  {
+   "id": "R22",
+   "category": "single-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    428
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     308
+    ]
+   ],
+   "note": "room 451 to room 454",
+   "expected_cost": 180.0
+  },
+  {
+   "id": "R23",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    396
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     272
+    ]
+   ],
+   "note": "room 352 to room 455",
+   "expected_cost": 224.0
+  },
+  {
+   "id": "R24",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    433
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     127
+    ]
+   ],
+   "note": "room 351 to room 459",
+   "expected_cost": 387.0
+  },
+  {
+   "id": "R25",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    433
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     391
+    ]
+   ],
+   "note": "room 351 to room 452",
+   "expected_cost": 156.0
+  },
+  {
+   "id": "R26",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    428
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     463
+    ]
+   ],
+   "note": "room 451 to room 350",
+   "expected_cost": 241.0
+  },
+  {
+   "id": "R27",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    308
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     396
+    ]
+   ],
+   "note": "room 454 to room 352",
+   "expected_cost": 188.0
+  },
+  {
+   "id": "R28",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    308
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     463
+    ]
+   ],
+   "note": "room 454 to room 350",
+   "expected_cost": 245.0
+  },
+  {
+   "id": "R29",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    459
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     396
+    ]
+   ],
+   "note": "room 450 to room 352",
+   "expected_cost": 215.0
+  },
+  {
+   "id": "R30",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    127
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     322
+    ]
+   ],
+   "note": "room 459 to room 354",
+   "expected_cost": 276.0
+  },
+  {
+   "id": "R31",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    18
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     84
+    ]
+   ],
+   "note": "room 462 to room 358",
+   "expected_cost": 192.0
+  },
+  {
+   "id": "R32",
+   "category": "multi-floor",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    433
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     459
+    ]
+   ],
+   "note": "room 351 to room 450",
+   "expected_cost": 238.0
+  },
+  {
+   "id": "R33",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    4,
+    75,
+    199
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     285
+    ]
+   ],
+   "note": "wheelchair user, room 457 to room 355",
+   "expected_cost": 175.0
+  },
+  {
+   "id": "R34",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    4,
+    75,
+    428
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     433
+    ]
+   ],
+   "note": "wheelchair user, room 451 to room 351",
+   "expected_cost": 430.0
+  },
+  {
+   "id": "R35",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    4,
+    75,
+    308
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     433
+    ]
+   ],
+   "note": "wheelchair user, room 454 to room 351",
+   "expected_cost": 296.0
+  },
+  {
+   "id": "R36",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    4,
+    75,
+    308
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     84
+    ]
+   ],
+   "note": "wheelchair user, room 454 to room 358",
+   "expected_cost": 335.0
+  },
+  {
+   "id": "R37",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    4,
+    75,
+    199
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     433
+    ]
+   ],
+   "note": "wheelchair user, room 457 to room 351",
+   "expected_cost": 315.0
+  },
+  {
+   "id": "R38",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    3,
+    66,
+    433
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     428
+    ]
+   ],
+   "note": "wheelchair user, room 351 to room 451",
+   "expected_cost": 430.0
+  },
+  {
+   "id": "R39",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    4,
+    75,
+    272
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     216
+    ]
+   ],
+   "note": "wheelchair user, room 455 to room 356",
+   "expected_cost": 171.0
+  },
+  {
+   "id": "R40",
+   "category": "accessible",
+   "mode": "accessible",
+   "start": [
+    4,
+    75,
+    428
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     433
+    ]
+   ],
+   "note": "wheelchair user, room 451 to room 351",
+   "expected_cost": 430.0
+  },
+  {
+   "id": "R41",
+   "category": "emergency",
+   "mode": "emergency",
+   "start": [
+    4,
+    75,
+    90
+   ],
+   "goals": [
+    [
+     3,
+     37,
+     3
+    ],
+    [
+     3,
+     37,
+     473
+    ]
+   ],
+   "note": "evacuate from room 460 to the nearest exit, closed: ['4-S1', '3-S1']",
+   "blocked_connectors": [
+    "4-S1",
+    "3-S1"
+   ],
+   "expected_cost": 444.0
+  },
+  {
+   "id": "R42",
+   "category": "emergency",
+   "mode": "emergency",
+   "start": [
+    4,
+    75,
+    428
+   ],
+   "goals": [
+    [
+     3,
+     37,
+     3
+    ],
+    [
+     3,
+     37,
+     473
+    ]
+   ],
+   "note": "evacuate from room 451 to the nearest exit, closed: ['4-S2', '3-S2']",
+   "blocked_connectors": [
+    "4-S2",
+    "3-S2"
+   ],
+   "expected_cost": 504.0
+  },
+  {
+   "id": "R43",
+   "category": "emergency",
+   "mode": "emergency",
+   "start": [
+    4,
+    75,
+    235
+   ],
+   "goals": [
+    [
+     3,
+     37,
+     3
+    ],
+    [
+     3,
+     37,
+     473
+    ]
+   ],
+   "note": "evacuate from room 456 to the nearest exit, closed: none",
+   "blocked_connectors": [],
+   "expected_cost": 297.0
+  },
+  {
+   "id": "R44",
+   "category": "emergency",
+   "mode": "emergency",
+   "start": [
+    3,
+    66,
+    322
+   ],
+   "goals": [
+    [
+     3,
+     37,
+     3
+    ],
+    [
+     3,
+     37,
+     473
+    ]
+   ],
+   "note": "evacuate from room 354 to the nearest exit, closed: ['3-S2']",
+   "blocked_connectors": [
+    "3-S2"
+   ],
+   "expected_cost": 180.0
+  },
+  {
+   "id": "R45",
+   "category": "emergency",
+   "mode": "emergency",
+   "start": [
+    4,
+    75,
+    348
+   ],
+   "goals": [
+    [
+     3,
+     37,
+     3
+    ],
+    [
+     3,
+     37,
+     473
+    ]
+   ],
+   "note": "evacuate from room 453 to the nearest exit, closed: ['4-S1']",
+   "blocked_connectors": [
+    "4-S1"
+   ],
+   "expected_cost": 186.0
+  },
+  {
+   "id": "R46",
+   "category": "crowd",
+   "mode": "normal",
+   "start": [
+    3,
+    37,
+    40
+   ],
+   "goals": [
+    [
+     3,
+     37,
+     440
+    ]
+   ],
+   "note": "upper half of floor-3 corridor crowded",
+   "crowd_zones": [
+    {
+     "level": 3,
+     "rows": [
+      31,
+      37
+     ],
+     "cols": [
+      100,
+      350
+     ],
+     "penalty": 5
+    }
+   ],
+   "expected_cost": 402.0
+  },
+  {
+   "id": "R47",
+   "category": "crowd",
+   "mode": "normal",
+   "start": [
+    3,
+    66,
+    84
+   ],
+   "goals": [
+    [
+     3,
+     66,
+     463
+    ]
+   ],
+   "note": "whole corridor slice crowded, no way round on this floor",
+   "crowd_zones": [
+    {
+     "level": 3,
+     "rows": [
+      31,
+      44
+     ],
+     "cols": [
+      200,
+      260
+     ],
+     "penalty": 3
+    }
+   ],
+   "expected_cost": 461.0
+  },
+  {
+   "id": "R48",
+   "category": "blocked",
+   "mode": "normal",
+   "start": [
+    3,
+    37,
+    40
+   ],
+   "goals": [
+    [
+     3,
+     37,
+     440
+    ]
+   ],
+   "note": "floor-3 corridor slice closed: detour around it",
+   "blocked_zones": [
+    {
+     "level": 3,
+     "rows": [
+      31,
+      44
+     ],
+     "cols": [
+      240,
+      244
+     ]
+    }
+   ],
+   "expected_cost": 416.0
+  },
+  {
+   "id": "R49",
+   "category": "blocked",
+   "mode": "normal",
+   "start": [
+    4,
+    75,
+    18
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     459
+    ]
+   ],
+   "note": "part of floor-4 corridor closed",
+   "blocked_zones": [
+    {
+     "level": 4,
+     "rows": [
+      39,
+      46
+     ],
+     "cols": [
+      150,
+      300
+     ]
+    }
+   ],
+   "expected_cost": 501.0
+  },
+  {
+   "id": "R50",
+   "category": "blocked",
+   "mode": "accessible",
+   "start": [
+    3,
+    66,
+    159
+   ],
+   "goals": [
+    [
+     4,
+     75,
+     199
+    ]
+   ],
+   "note": "accessible route with a closed corridor section on floor 4",
+   "blocked_zones": [
+    {
+     "level": 4,
+     "rows": [
+      39,
+      52
+     ],
+     "cols": [
+      300,
+      304
+     ]
+    }
+   ],
+   "expected_cost": 281.0
+  }
+ ]
+}

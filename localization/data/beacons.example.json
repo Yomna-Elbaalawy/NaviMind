@@ -1,0 +1,11 @@
+{
+  "_comment": "TEMPLATE. Replace every REPLACE value with the real beacon UID, compact id (1-6) and installation floor (3 or 4). 'y' (metres along the corridor) is optional and only used by the optional geometric features. The real values are not in the thesis.",
+  "beacons": [
+    {"uid": "REPLACE-WITH-BEACON-UID", "id": 1, "floor": "REPLACE", "y": null},
+    {"uid": "REPLACE-WITH-BEACON-UID", "id": 2, "floor": "REPLACE", "y": null},
+    {"uid": "REPLACE-WITH-BEACON-UID", "id": 3, "floor": "REPLACE", "y": null},
+    {"uid": "REPLACE-WITH-BEACON-UID", "id": 4, "floor": "REPLACE", "y": null},
+    {"uid": "REPLACE-WITH-BEACON-UID", "id": 5, "floor": "REPLACE", "y": null},
+    {"uid": "REPLACE-WITH-BEACON-UID", "id": 6, "floor": "REPLACE", "y": null}
+  ]
+}

@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+
+# Device simulator state
+device_id.txt
+
+# Mosquitto persistent data
+mosquitto/data/
+
+# OS files
+.DS_Store
+Thumbs.db

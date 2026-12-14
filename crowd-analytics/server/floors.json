@@ -1,0 +1,480 @@
+{
+  "3": {
+    "cols": 477,
+    "rows": 89,
+    "image": "assets/floor_3.svg",
+    "meters_per_cell": 0.1949685534591195,
+    "origin": {
+      "col": 0,
+      "row": 0
+    },
+    "corridor_rows": [
+      31,
+      44
+    ],
+    "corridor_segments": [
+      {
+        "id": "3-corridor-00",
+        "col_start": 0,
+        "col_end": 25,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-01",
+        "col_start": 26,
+        "col_end": 51,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-02",
+        "col_start": 52,
+        "col_end": 77,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-03",
+        "col_start": 78,
+        "col_end": 103,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-04",
+        "col_start": 104,
+        "col_end": 129,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-05",
+        "col_start": 130,
+        "col_end": 155,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-06",
+        "col_start": 156,
+        "col_end": 181,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-07",
+        "col_start": 182,
+        "col_end": 207,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-08",
+        "col_start": 208,
+        "col_end": 233,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-09",
+        "col_start": 234,
+        "col_end": 259,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-10",
+        "col_start": 260,
+        "col_end": 285,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-11",
+        "col_start": 286,
+        "col_end": 311,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-12",
+        "col_start": 312,
+        "col_end": 337,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-13",
+        "col_start": 338,
+        "col_end": 363,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-14",
+        "col_start": 364,
+        "col_end": 389,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-15",
+        "col_start": 390,
+        "col_end": 415,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-16",
+        "col_start": 416,
+        "col_end": 441,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-17",
+        "col_start": 442,
+        "col_end": 467,
+        "row_start": 31,
+        "row_end": 44
+      },
+      {
+        "id": "3-corridor-18",
+        "col_start": 468,
+        "col_end": 476,
+        "row_start": 31,
+        "row_end": 44
+      }
+    ],
+    "rooms": [
+      {
+        "id": "358",
+        "name": "Health & Personal Care",
+        "col_start": 48,
+        "col_end": 120,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "357",
+        "name": "Laptop Accessories",
+        "col_start": 124,
+        "col_end": 194,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "356",
+        "name": "Gaming",
+        "col_start": 197,
+        "col_end": 236,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "355",
+        "name": "Smart Wearables",
+        "col_start": 268,
+        "col_end": 302,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "354",
+        "name": "Smart Home Automation",
+        "col_start": 305,
+        "col_end": 339,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "353",
+        "name": "Storage",
+        "col_start": 342,
+        "col_end": 376,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "352",
+        "name": "Mobile & Tablets Hub",
+        "col_start": 379,
+        "col_end": 413,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "351",
+        "name": "Computer Systems Hub",
+        "col_start": 416,
+        "col_end": 450,
+        "row_start": 47,
+        "row_end": 85
+      },
+      {
+        "id": "350",
+        "name": "Smart Devices Hub",
+        "col_start": 453,
+        "col_end": 474,
+        "row_start": 47,
+        "row_end": 85
+      }
+    ]
+  },
+  "4": {
+    "cols": 476,
+    "rows": 99,
+    "image": "assets/floor_4.svg",
+    "meters_per_cell": 0.1953781512605042,
+    "origin": {
+      "col": 0,
+      "row": 0
+    },
+    "corridor_rows": [
+      39,
+      52
+    ],
+    "corridor_segments": [
+      {
+        "id": "4-corridor-00",
+        "col_start": 0,
+        "col_end": 25,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-01",
+        "col_start": 26,
+        "col_end": 51,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-02",
+        "col_start": 52,
+        "col_end": 77,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-03",
+        "col_start": 78,
+        "col_end": 103,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-04",
+        "col_start": 104,
+        "col_end": 129,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-05",
+        "col_start": 130,
+        "col_end": 155,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-06",
+        "col_start": 156,
+        "col_end": 181,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-07",
+        "col_start": 182,
+        "col_end": 207,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-08",
+        "col_start": 208,
+        "col_end": 233,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-09",
+        "col_start": 234,
+        "col_end": 259,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-10",
+        "col_start": 260,
+        "col_end": 285,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-11",
+        "col_start": 286,
+        "col_end": 311,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-12",
+        "col_start": 312,
+        "col_end": 337,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-13",
+        "col_start": 338,
+        "col_end": 363,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-14",
+        "col_start": 364,
+        "col_end": 389,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-15",
+        "col_start": 390,
+        "col_end": 415,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-16",
+        "col_start": 416,
+        "col_end": 441,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-17",
+        "col_start": 442,
+        "col_end": 467,
+        "row_start": 39,
+        "row_end": 52
+      },
+      {
+        "id": "4-corridor-18",
+        "col_start": 468,
+        "col_end": 475,
+        "row_start": 39,
+        "row_end": 52
+      }
+    ],
+    "rooms": [
+      {
+        "id": "462",
+        "name": "Pet and Gardening",
+        "col_start": 2,
+        "col_end": 34,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "461",
+        "name": "Cleaning and Bath",
+        "col_start": 38,
+        "col_end": 71,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "460",
+        "name": "Lighting and Electricals",
+        "col_start": 74,
+        "col_end": 107,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "459",
+        "name": "Tools and utility",
+        "col_start": 111,
+        "col_end": 143,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "458",
+        "name": "Home Decor",
+        "col_start": 147,
+        "col_end": 180,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "457",
+        "name": "Kitchen and Dining",
+        "col_start": 183,
+        "col_end": 216,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "456",
+        "name": "Furnishings",
+        "col_start": 219,
+        "col_end": 252,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "455",
+        "name": "Bathroom",
+        "col_start": 256,
+        "col_end": 289,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "454",
+        "name": "Dining Room",
+        "col_start": 292,
+        "col_end": 325,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "453",
+        "name": "Kitchen",
+        "col_start": 328,
+        "col_end": 368,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "452",
+        "name": "Study/Office",
+        "col_start": 371,
+        "col_end": 411,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "451",
+        "name": "Living Room",
+        "col_start": 414,
+        "col_end": 443,
+        "row_start": 55,
+        "row_end": 95
+      },
+      {
+        "id": "450",
+        "name": "Bedroom",
+        "col_start": 446,
+        "col_end": 473,
+        "row_start": 55,
+        "row_end": 95
+      }
+    ]
+  }
+}

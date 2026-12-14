@@ -1,0 +1,33 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.env.local
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Pathfinding notebook intermediates (CAD sources and generated files)
+pathfinding/*.dxf
+pathfinding/*.geojson
+pathfinding/*.svg
+pathfinding/*.npy
+
+# Simulator / broker state
+crowd-analytics/device_id.txt
+crowd-analytics/mosquitto/data/
+
+# Editors and OS
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

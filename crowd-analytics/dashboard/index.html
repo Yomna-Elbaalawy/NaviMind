@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IPS — Live Floor Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:        #0B1220;
+    --paper:      #0E2A3D;
+    --line:       #E8DEC8;
+    --line-dim:   #5C6B73;
+    --panel:      #101B2C;
+    --panel-edge: #1C2D40;
+    --panel-raised: #142238;
+    --text:       #F2EFE6;
+    --text-dim:   #93A0AE;
+    --signal:     #2DD4A7;
+    --signal-dim: rgba(45, 212, 167, 0.18);
+    --zone-2:     #1FA9C7;
+    --zone-3:     #F2A33C;
+    --danger:     #E2574C;
+    --amber:      #F2A33C;
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-ui:      'Inter', sans-serif;
+    --font-mono:    'IBM Plex Mono', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--font-ui);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* thin, quiet scrollbars everywhere in the app */
+  ::-webkit-scrollbar{ width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track{ background: transparent; }
+  ::-webkit-scrollbar-thumb{ background: var(--panel-edge); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover{ background: var(--line-dim); }
+
+  /* ── Header ───────────────────────────────────────────────────────────── */
+  header{
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--panel-edge);
+    flex-shrink: 0;
+    background: linear-gradient(180deg, rgba(20,34,56,0.6), transparent);
+  }
+  .brand{ display: flex; align-items: baseline; gap: 10px; }
+  .brand .mark{
+    font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: 0.02em;
+    background: linear-gradient(90deg, var(--text) 60%, var(--signal));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .brand .sub{ font-size: 13px; color: var(--text-dim); }
+
+  .health-strip{
+    display: flex;
+    gap: 14px;
+    padding-left: 16px;
+    border-left: 1px solid var(--panel-edge);
+  }
+  .health-item{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+  .health-dot{
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--danger);
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .health-dot.ok{ background: var(--signal); box-shadow: 0 0 6px 0 var(--signal-dim); }
+
+  .sheet-tabs{ display: flex; gap: 2px; margin-left: auto; }
+  .sheet-tab{
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    color: var(--text-dim);
+    background: var(--panel);
+    border: 1px solid var(--panel-edge);
+    padding: 8px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: color 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .sheet-tab:hover{ color: var(--text); }
+  .sheet-tab:first-child{ border-radius: 6px 0 0 6px; }
+  .sheet-tab:last-child{ border-radius: 0 6px 6px 0; border-left: none; }
+  .sheet-tab.active{ color: var(--text); border-color: var(--signal); background: #0F2520; }
+  .sheet-tab.active::after{
+    content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px;
+    background: var(--signal); border-radius: 2px;
+  }
+  .sheet-tab .count{ font-weight: 600; min-width: 14px; text-align: right; }
+  .sheet-tab.active .count{ color: var(--signal); }
+  .sheet-tab:not(.active) .count{ color: var(--text-dim); }
+
+  .conn{
+    display: flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);
+    padding: 6px 12px; border: 1px solid var(--panel-edge); border-radius: 999px;
+  }
+  .conn .dot{ width: 7px; height: 7px; border-radius: 50%; background: var(--danger); }
+  .conn.live .dot{ background: var(--signal); box-shadow: 0 0 0 0 var(--signal-dim); animation: pulse 2s infinite; }
+  .conn.live{ color: var(--text); }
+  @keyframes pulse{
+    0%   { box-shadow: 0 0 0 0   var(--signal-dim); }
+    70%  { box-shadow: 0 0 0 6px transparent; }
+    100% { box-shadow: 0 0 0 0   transparent; }
+  }
+
+  /* ── Body layout ──────────────────────────────────────────────────────── */
+  .body{ flex: 1; display: flex; min-height: 0; }
+
+  .stage{
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px;
+    min-width: 0;
+    background:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px) 0 0/24px 24px,
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px) 0 0/24px 24px;
+  }
+
+  .map-frame{
+    position: relative;
+    width: 100%;
+    max-height: 100%;
+    border: 1px solid var(--panel-edge);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,0.6);
+    background: var(--paper);
+  }
+  .map-frame img{ display: block; width: 100%; height: 100%; }
+  .map-frame canvas{ position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: crosshair; }
+
+  .floor-transition{ animation: floorFade 0.5s cubic-bezier(.2,.8,.2,1); }
+  @keyframes floorFade{
+    0%   { opacity: 0.15; transform: scale(0.985); filter: blur(2px); }
+    100% { opacity: 1;    transform: scale(1);      filter: blur(0); }
+  }
+
+  .calib-note, .heatmap-note{
+    position: absolute;
+    bottom: 14px; right: 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: rgba(11,18,32,0.88);
+    padding: 6px 10px;
+    border-radius: 4px;
+    max-width: 260px;
+    text-align: right;
+    line-height: 1.5;
+  }
+  .calib-note{ color: var(--zone-3); border: 1px solid var(--zone-3); }
+  .heatmap-note{ color: var(--zone-2); border: 1px solid var(--zone-2); bottom: 14px; left: 14px; right: auto; text-align: left; }
+
+  .heatmap-legend{
+    position: absolute; top: 14px; left: 14px;
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(11,18,32,0.88); border: 1px solid var(--panel-edge);
+    padding: 6px 10px; border-radius: 4px;
+    font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);
+  }
+  .heatmap-legend .bar{
+    width: 70px; height: 6px; border-radius: 3px;
+    background: linear-gradient(90deg, #2DD4A7, #1FA9C7, #F2A33C, #E2574C);
+  }
+
+  /* ── Right instrument panel ──────────────────────────────────────────── */
+  .panel{
+    width: 310px;
+    flex-shrink: 0;
+    border-left: 1px solid var(--panel-edge);
+    background: var(--panel);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .panel-section{ padding: 18px 20px; border-bottom: 1px solid var(--panel-edge); }
+  .panel-label{
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-dim); margin-bottom: 10px;
+  }
+  .occupancy-readout{ font-family: var(--font-mono); font-size: 42px; font-weight: 600; color: var(--signal); line-height: 1; }
+  .occupancy-sub{ font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .trend{ font-family: var(--font-mono); font-size: 11px; }
+  .trend.up{ color: var(--signal); }
+  .trend.down{ color: var(--danger); }
+  .trend.flat{ color: var(--text-dim); }
+
+  .legend-row{ display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-dim); padding: 4px 0; }
+  .swatch{ width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+  .swatch.dot-swatch{ border-radius: 50%; }
+
+  /* Stat grids used by both Occupancy and Live Analytics panels */
+  .stat-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+  .stat-cell{
+    background: var(--panel-raised); border: 1px solid var(--panel-edge); border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .stat-cell .k{ color: var(--text-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-cell .v{ font-family: var(--font-mono); color: var(--text); margin-top: 3px; font-size: 15px; font-weight: 600; }
+  .stat-cell .v.small{ font-size: 13px; font-weight: 500; }
+  .stat-cell .v.ok{ color: var(--signal); }
+  .stat-cell .v.warn{ color: var(--amber); }
+
+  /* Selected device panel */
+  .selected-empty{ font-size: 12px; color: var(--text-dim); }
+  .selected-title{
+    font-family: var(--font-mono); font-size: 14px; color: var(--signal); margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .selected-title .motion-badge{
+    font-size: 9px; padding: 2px 6px; border-radius: 999px; text-transform: uppercase;
+    letter-spacing: 0.04em; font-family: var(--font-ui); font-weight: 600;
+  }
+  .motion-badge.walking{ background: var(--signal-dim); color: var(--signal); }
+  .motion-badge.stationary{ background: rgba(242,163,60,0.16); color: var(--amber); }
+  .selected-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+  .selected-row{ font-size: 12px; }
+  .selected-row .k{ color: var(--text-dim); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .selected-row .v{ font-family: var(--font-mono); color: var(--text); margin-top: 2px; }
+  .selected-row.wide{ grid-column: 1 / -1; }
+
+  .device-list{ flex: 1; overflow-y: auto; }
+  .device-row{
+    display: grid; grid-template-columns: 10px 1fr auto; gap: 2px 8px;
+    align-items: center;
+    padding: 10px 20px; border-bottom: 1px solid var(--panel-edge);
+    font-family: var(--font-mono); font-size: 12px; cursor: pointer;
+    transition: background 0.12s;
+  }
+  .device-row:hover{ background: rgba(255,255,255,0.03); }
+  .device-row.selected{ background: rgba(45, 212, 167, 0.08); }
+  .device-row .motion-dot{ width: 8px; height: 8px; border-radius: 50%; grid-row: 1 / 3; align-self: center; }
+  .device-row .motion-dot.walking{ background: var(--signal); }
+  .device-row .motion-dot.stationary{ background: var(--amber); }
+  .device-row .id{ color: var(--text); }
+  .device-row .floor-badge{ font-size: 10px; color: var(--ink); background: var(--signal); border-radius: 3px; padding: 1px 6px; align-self: start; }
+  .device-row .coords{ color: var(--text-dim); grid-column: 2 / 3; }
+  .device-row .updated{ color: var(--line-dim); grid-column: 2 / 3; font-size: 11px; }
+
+  .empty-state{ padding: 30px 20px; color: var(--text-dim); font-size: 13px; text-align: center; }
+
+  .calib-toggle{ display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); cursor: pointer; user-select: none; }
+  .calib-toggle input{ accent-color: var(--signal); }
+
+  /* Analytics panel */
+  .analytics-toggle{
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; color: var(--text); cursor: pointer; user-select: none;
+    margin-bottom: 4px;
+  }
+  .analytics-toggle input{ accent-color: var(--zone-2); }
+  .analytics-window{
+    font-family: var(--font-mono); font-size: 10px; color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+  .occupancy-chart{ width: 100%; height: 48px; display: block; }
+  .occupancy-chart-empty{ font-size: 11px; color: var(--text-dim); padding: 12px 0; }
+
+  .room-rank-row{
+    display: grid;
+    grid-template-columns: 22px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  .room-rank-pos{ font-family: var(--font-mono); color: var(--text-dim); font-size: 11px; }
+  .room-rank-name{ color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .room-rank-bar-track{ grid-column: 1 / -1; height: 4px; background: var(--panel-edge); border-radius: 2px; overflow: hidden; margin-bottom: 2px; }
+  .room-rank-bar-fill{ height: 100%; background: var(--zone-2); border-radius: 2px; }
+  .room-rank-count{ font-family: var(--font-mono); color: var(--zone-2); font-size: 11px; }
+
+  .alert-row{
+    display: flex; flex-direction: column; gap: 2px;
+    padding: 8px 10px; margin-bottom: 6px;
+    border: 1px solid var(--danger); border-radius: 4px;
+    background: rgba(226, 87, 76, 0.08);
+  }
+  .alert-row .alert-title{
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    color: var(--danger); display: flex; align-items: center; gap: 6px;
+  }
+  .alert-row .alert-dot{
+    width: 6px; height: 6px; border-radius: 50%; background: var(--danger);
+    animation: pulse 1.4s infinite;
+  }
+  .alert-row .alert-detail{ font-size: 11px; color: var(--text-dim); }
+  .calib-readout{ font-family: var(--font-mono); font-size: 11px; color: var(--zone-2); margin-top: 8px; min-height: 16px; }
+
+  a.analytics-link{ color: var(--signal); text-decoration: none; font-family: var(--font-mono); font-size: 11px; }
+  a.analytics-link:hover{ text-decoration: underline; }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span class="mark">IPS</span>
+      <span class="sub">Live Floor Plan · Building 1</span>
+    </div>
+
+    <div class="health-strip" id="healthStrip">
+      <div class="health-item"><span class="health-dot" id="dotMqtt"></span>MQTT</div>
+      <div class="health-item"><span class="health-dot" id="dotRedis"></span>REDIS</div>
+      <div class="health-item"><span class="health-dot" id="dotDb"></span>DB</div>
+    </div>
+
+    <div class="sheet-tabs" id="sheetTabs"></div>
+    <div class="conn" id="connBadge"><span class="dot"></span><span id="connLabel">Connecting…</span></div>
+  </header>
+
+  <div class="body">
+    <div class="stage">
+      <div class="map-frame" id="mapFrame">
+        <img id="floorImg" alt="Floor plan">
+        <canvas id="overlay"></canvas>
+        <div class="heatmap-legend" id="heatmapLegend" style="display:none">
+          <span>low</span><span class="bar"></span><span>high</span>
+        </div>
+        <div class="heatmap-note" id="heatmapNote" style="display:none">
+          No store or corridor traffic data yet for this floor/window.
+        </div>
+        <div class="calib-note" id="calibNote" style="display:none">
+          meters_per_cell not set in server/floors.json — live dots are
+          hidden until calibrated.
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-section">
+        <div class="panel-label">
+          <span>Occupancy</span>
+          <span class="trend flat" id="occTrend">—</span>
+        </div>
+        <div class="occupancy-readout" id="occCurrent">0</div>
+        <div class="occupancy-sub" id="occupancyTotal">0 total across both levels</div>
+        <div class="stat-grid" style="margin-top:12px">
+          <div class="stat-cell"><div class="k">Peak · 24h</div><div class="v" id="occPeak">—</div></div>
+          <div class="stat-cell"><div class="k">Average · 24h</div><div class="v" id="occAvg">—</div></div>
+          <div class="stat-cell"><div class="k">Unique · session</div><div class="v" id="occUnique">0</div></div>
+          <div class="stat-cell"><div class="k">Devices online</div><div class="v ok" id="statOnline">0</div></div>
+        </div>
+      </div>
+
+      <div class="panel-section" id="alertsSection">
+        <div class="panel-label"><span>Active alerts</span></div>
+        <div id="alertsList">
+          <div class="occupancy-chart-empty">No active alerts.</div>
+        </div>
+      </div>
+
+      <div class="panel-section" id="selectedSection">
+        <div class="panel-label"><span>Selected device</span></div>
+        <div class="selected-empty" id="selectedEmpty">Click a device on the map or in the list below.</div>
+        <div id="selectedContent" style="display:none">
+          <div class="selected-title">
+            <span id="selTitle"></span>
+            <span class="motion-badge" id="selMotionBadge"></span>
+          </div>
+          <div class="selected-grid">
+            <div class="selected-row"><div class="k">Floor</div><div class="v" id="selFloor">—</div></div>
+            <div class="selected-row"><div class="k">Battery</div><div class="v" id="selBattery">—</div></div>
+            <div class="selected-row"><div class="k">Speed</div><div class="v" id="selSpeed">—</div></div>
+            <div class="selected-row"><div class="k">Heading</div><div class="v" id="selTrajectory">—</div></div>
+            <div class="selected-row"><div class="k">Room</div><div class="v" id="selRoom">—</div></div>
+            <div class="selected-row"><div class="k">Time in room</div><div class="v" id="selDwell">—</div></div>
+            <div class="selected-row"><div class="k">Accuracy</div><div class="v" id="selAccuracy">—</div></div>
+            <div class="selected-row"><div class="k">Last update</div><div class="v" id="selAge">—</div></div>
+            <div class="selected-row wide"><div class="k">Position</div><div class="v" id="selPos">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-label"><span>Live analytics</span></div>
+        <div class="stat-grid">
+          <div class="stat-cell"><div class="k">Backend latency</div><div class="v small" id="statLatency">—</div></div>
+          <div class="stat-cell"><div class="k">MQTT msgs/sec</div><div class="v small" id="statMqttRate">0.0</div></div>
+          <div class="stat-cell"><div class="k">Updates/sec</div><div class="v small" id="statUpdateRate">0.0</div></div>
+          <div class="stat-cell"><div class="k">Today's visitors*</div><div class="v small" id="statVisitors">0</div></div>
+          <div class="stat-cell" style="grid-column:1/-1"><div class="k">Avg dwell time (this session)</div><div class="v small" id="statDwell">—</div></div>
+        </div>
+        <div style="font-size:10px;color:var(--text-dim);margin-top:8px;line-height:1.4">
+          * counted from devices seen since this dashboard was opened, not full-day history.
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="panel-label"><span>Legend</span></div>
+        <div class="legend-row"><span class="swatch" style="background:var(--line)"></span> Wall / structure</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--zone-2)"></span> Tagged zone · type 2</div>
+        <div class="legend-row"><span class="swatch" style="background:var(--zone-3)"></span> Tagged zone · type 3</div>
+        <div class="legend-row"><span class="swatch dot-swatch" style="background:var(--signal)"></span> Live device · walking</div>
+        <div class="legend-row"><span class="swatch dot-swatch" style="background:var(--amber)"></span> Live device · stationary</div>
+      </div>
+
+      <div class="panel-section">
+        <label class="analytics-toggle">
+          <span>Heatmap overlay (stores & corridors)</span>
+          <input type="checkbox" id="heatmapToggle">
+        </label>
+
+        <div class="panel-label" style="margin-top:14px"><span>Occupancy · last 60 min</span></div>
+        <div class="analytics-window">crowd_analytics · 5-min buckets · floor <span id="occChartFloorLabel">—</span></div>
+        <svg class="occupancy-chart" id="occupancyChart" viewBox="0 0 100 30" preserveAspectRatio="none"></svg>
+        <div class="occupancy-chart-empty" id="occupancyChartEmpty" style="display:none">No data yet for this window.</div>
+
+        <div class="panel-label" style="margin-top:14px"><span>Most visited stores · 60 min</span></div>
+        <div id="mostVisitedList">
+          <div class="occupancy-chart-empty">No room traffic yet.</div>
+        </div>
+
+        <div style="margin-top:14px"><a class="analytics-link" href="analytics.html">Open full analytics page →</a></div>
+      </div>
+
+      <div class="panel-section">
+        <label class="calib-toggle">
+          <input type="checkbox" id="calibToggle">
+          Show grid coordinates on hover
+        </label>
+        <div class="calib-readout" id="calibReadout"></div>
+      </div>
+
+      <div class="device-list" id="deviceList">
+        <div class="empty-state">No active devices yet.<br>Run the simulator on floor 3 or 4.</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════════
+   CONFIG
+   ════════════════════════════════════════════════════════════════════════ */
+
+const API_BASE = (() => {
+  const host = location.hostname || 'localhost';
+  return `http://${host}:8000`;
+})();
+
+const WS_URL = (() => {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  const host  = location.hostname || 'localhost';
+  return `${proto}://${host}:8000/ws/live`;
+})();
+
+const STALE_TIMEOUT_MS = 5000;
+const RECONNECT_DELAY_MS = 2000;
+const HEALTH_POLL_MS = 5000;
+const TRAIL_LENGTH = 16;
+const ANALYTICS_POLL_MS = 15000;   // aggregates update in 1-min buckets server-side; no need to poll faster
+const ANALYTICS_WINDOW_MINUTES = 60;
+const RATE_WINDOW_MS = 5000;       // rolling window used for msgs/sec, updates/sec
+const MIN_DWELL_SAMPLE_MS = 2000;  // ignore room "visits" shorter than this — sensor noise, not a real stop
+const MAX_DWELL_SAMPLES = 200;
+
+/* ════════════════════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════════════════════ */
+
+let floorsConfig = null;     // fetched from GET /floors — single source of truth
+let activeFloor = null;
+let selectedDeviceId = null;
+let heatmapEnabled = false;
+let heatmapData = {};        // room_id -> intensity (0..1), refreshed on each analytics poll
+let roomHeatmapHasData = false;
+let corridorHeatmapData = {};   // corridor_segment_id -> intensity (0..1), refreshed on each analytics poll
+let corridorHeatmapHasData = false;
+let activeAlerts = {};       // room_id -> latest alert record, present only while that room is alerting
+
+const devicesByFloor = {};   // floor -> Map(device_id -> {prev, target, trail, ...})
+const statusByDevice = {};   // device_id -> latest status payload
+const seenDeviceIds = new Set();  // every device_id observed this session — "unique visitors" proxy
+const dwellSamples = [];          // completed room-dwell durations (ms), this session
+let wsMsgTimestamps = [];         // rolling timestamps of every WS message (mqtt msgs/sec proxy)
+let positionMsgTimestamps = [];   // rolling timestamps of position updates only (updates/sec)
+let prevOccupancy = 0;
+
+const canvas = document.getElementById('overlay');
+const ctx = canvas.getContext('2d');
+const floorImg = document.getElementById('floorImg');
+const mapFrame = document.getElementById('mapFrame');
+const calibNote = document.getElementById('calibNote');
+const calibToggle = document.getElementById('calibToggle');
+const calibReadout = document.getElementById('calibReadout');
+const heatmapToggle = document.getElementById('heatmapToggle');
+const heatmapNote = document.getElementById('heatmapNote');
+const heatmapLegend = document.getElementById('heatmapLegend');
+
+/* ════════════════════════════════════════════════════════════════════════
+   BOOT — fetch floor metadata from the backend before building anything
+   ════════════════════════════════════════════════════════════════════════ */
+
+async function boot(){
+  const res = await fetch(`${API_BASE}/floors`);
+  floorsConfig = await res.json();
+
+  Object.keys(floorsConfig).forEach(floor => { devicesByFloor[floor] = new Map(); });
+  activeFloor = Object.keys(floorsConfig)[0];
+
+  buildTabs();
+  loadFloorImage(activeFloor);
+  connectWebSocket();
+  pollHealth();
+  setInterval(pollHealth, HEALTH_POLL_MS);
+
+  heatmapToggle.addEventListener('change', () => {
+    heatmapEnabled = heatmapToggle.checked;
+    heatmapLegend.style.display = heatmapEnabled ? 'flex' : 'none';
+    if (heatmapEnabled) fetchHeatmapData();  // refresh immediately instead of waiting for the next poll
+    updateHeatmapNote();
+  });
+
+  window.addEventListener('resize', () => resizeCanvas(floorsConfig[activeFloor]));
+
+  fetchAnalytics();
+  setInterval(fetchAnalytics, ANALYTICS_POLL_MS);
+  setInterval(updateRateStats, 1000);
+
+  requestAnimationFrame(renderFrame);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   FLOOR / SHEET TABS
+   ════════════════════════════════════════════════════════════════════════ */
+
+function buildTabs(){
+  const wrap = document.getElementById('sheetTabs');
+  wrap.innerHTML = '';
+  Object.keys(floorsConfig).forEach(floor => {
+    const tab = document.createElement('div');
+    tab.className = 'sheet-tab' + (floor === activeFloor ? ' active' : '');
+    tab.dataset.floor = floor;
+    tab.innerHTML = `LEVEL 0${floor} <span class="count" id="tabCount${floor}">0</span>`;
+    tab.addEventListener('click', () => setActiveFloor(floor));
+    wrap.appendChild(tab);
+  });
+}
+
+function setActiveFloor(floor){
+  if (floor === activeFloor) return;
+  activeFloor = floor;
+  document.querySelectorAll('.sheet-tab').forEach(t => t.classList.toggle('active', t.dataset.floor === floor));
+  loadFloorImage(floor);
+  renderDeviceList();
+  fetchAnalytics();  // refresh analytics for the new floor immediately
+}
+
+function loadFloorImage(floor){
+  const dims = floorsConfig[floor];
+  mapFrame.style.aspectRatio = `${dims.cols} / ${dims.rows}`;
+
+  mapFrame.classList.remove('floor-transition');
+  void mapFrame.offsetWidth; // restart the CSS transition
+  mapFrame.classList.add('floor-transition');
+
+  floorImg.src = dims.image;
+  resizeCanvas(dims);
+  // The map-frame's box may not have its final size until the browser has
+  // laid out the new aspect-ratio, so resize again on the next couple of
+  // frames to guarantee the canvas buffer matches the final on-screen size
+  // (this is what actually fixes blurry dots/labels — see resizeCanvas).
+  requestAnimationFrame(() => resizeCanvas(dims));
+  floorImg.onload = () => resizeCanvas(dims);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   CANVAS RESOLUTION — the overlay canvas's pixel buffer is sized to match
+   its *actual on-screen* size in device pixels (not the small grid-unit
+   dimensions of the floor map), then a transform maps drawing calls back
+   into grid-unit coordinates. Without this, the browser stretches a low
+   resolution bitmap to fill the panel and every dot/label comes out
+   blurry — this is the fix.
+   ════════════════════════════════════════════════════════════════════════ */
+
+function resizeCanvas(dims){
+  if (!dims) return;
+  const rect = mapFrame.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const pixelWidth = Math.max(1, Math.round(rect.width * dpr));
+  const pixelHeight = Math.max(1, Math.round(rect.height * dpr));
+
+  if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+    canvas.width = pixelWidth;
+    canvas.height = pixelHeight;
+  }
+
+  const scaleX = pixelWidth / dims.cols;
+  const scaleY = pixelHeight / dims.rows;
+  ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   COORDINATE MAPPING (meters -> grid cells), per active floor's config
+   ════════════════════════════════════════════════════════════════════════ */
+
+function metersToCell(floor, x, y){
+  const dims = floorsConfig[floor];
+  if (!dims || dims.meters_per_cell === null || dims.meters_per_cell === undefined) return null;
+  return {
+    col: dims.origin.col + x / dims.meters_per_cell,
+    row: dims.origin.row + y / dims.meters_per_cell,
+  };
+}
+
+function screenToCell(clientX, clientY){
+  const dims = floorsConfig[activeFloor];
+  const rect = canvas.getBoundingClientRect();
+  return {
+    col: ((clientX - rect.left) / rect.width) * dims.cols,
+    row: ((clientY - rect.top) / rect.height) * dims.rows,
+  };
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   WEBSOCKET — event-driven: one snapshot on connect, deltas after
+   ════════════════════════════════════════════════════════════════════════ */
+
+function connectWebSocket(){
+  const ws = new WebSocket(WS_URL);
+  const badge = document.getElementById('connBadge');
+  const label = document.getElementById('connLabel');
+
+  ws.onopen = () => {
+    badge.classList.add('live');
+    label.textContent = WS_URL.replace(/^wss?:\/\//, '');
+  };
+
+  ws.onclose = () => {
+    badge.classList.remove('live');
+    label.textContent = 'Reconnecting…';
+    setTimeout(connectWebSocket, RECONNECT_DELAY_MS);
+  };
+
+  ws.onerror = () => ws.close();
+
+  ws.onmessage = (event) => {
+    let msg;
+    try { msg = JSON.parse(event.data); } catch { return; }
+
+    const now = Date.now();
+    wsMsgTimestamps.push(now);
+
+    if (msg.type === 'snapshot') {
+      msg.items.forEach(item => upsertPosition(item));
+      (msg.active_alerts || []).forEach(a => { activeAlerts[a.room_id] = a; });
+      renderAlerts();
+    } else if (msg.type === 'position') {
+      positionMsgTimestamps.push(now);
+      upsertPosition(msg);
+    } else if (msg.type === 'status') {
+      statusByDevice[msg.device_id] = msg;
+      if (msg.device_id === selectedDeviceId) updateSelectedPanel();
+    } else if (msg.type === 'alert') {
+      if (msg.level === 'warning') {
+        activeAlerts[msg.room_id] = msg;
+      } else {
+        delete activeAlerts[msg.room_id];
+      }
+      renderAlerts();
+    }
+
+    updateCounts();
+    renderDeviceList();
+  };
+}
+
+function upsertPosition(item){
+  const floor = String(item.floor);
+  if (!devicesByFloor[floor]) return; // unknown floor, ignore safely
+
+  seenDeviceIds.add(item.device_id);
+
+  const map = devicesByFloor[floor];
+  const now = Date.now();
+  const target = { x: item.x, y: item.y, accuracy: item.accuracy || 1.0 };
+  const existing = map.get(item.device_id);
+
+  if (existing) {
+    const dtSeconds = Math.max(0.2, (now - existing.animStart) / 1000);
+    existing.speedMps = Math.hypot(target.x - existing.target.x, target.y - existing.target.y) / dtSeconds;
+    existing.prev = existing.target;
+    existing.target = target;
+    existing.animStart = now;
+    existing.trail.push(target);
+    if (existing.trail.length > TRAIL_LENGTH) existing.trail.shift();
+    trackRoomDwell(existing, item.room_id, now);
+  } else {
+    map.set(item.device_id, {
+      prev: target,
+      target: target,
+      animStart: now,
+      device_id: item.device_id,
+      floor: floor,
+      trail: [target],
+      speedMps: 0,
+      currentRoom: item.room_id || null,
+      roomEnteredAt: now,
+    });
+  }
+  const entry = map.get(item.device_id);
+  entry.lastSeen = now;
+  entry.raw = item;
+
+  if (item.device_id === selectedDeviceId) updateSelectedPanel();
+}
+
+function trackRoomDwell(entry, newRoomId, now){
+  const room = newRoomId || null;
+  if (room === entry.currentRoom) return; // still in the same room/corridor segment
+
+  const dwellMs = now - entry.roomEnteredAt;
+  if (entry.currentRoom && dwellMs >= MIN_DWELL_SAMPLE_MS) {
+    dwellSamples.push(dwellMs);
+    if (dwellSamples.length > MAX_DWELL_SAMPLES) dwellSamples.shift();
+  }
+  entry.currentRoom = room;
+  entry.roomEnteredAt = now;
+}
+
+function updateCounts(){
+  Object.keys(floorsConfig).forEach(floor => {
+    pruneStale(floor);
+    const el = document.getElementById(`tabCount${floor}`);
+    if (el) el.textContent = devicesByFloor[floor].size;
+  });
+  const activeCount = devicesByFloor[activeFloor].size;
+  const total = Object.values(devicesByFloor).reduce((sum, m) => sum + m.size, 0);
+
+  document.getElementById('occCurrent').textContent = activeCount;
+  document.getElementById('occupancyTotal').textContent = `${total} total across both levels`;
+  document.getElementById('statOnline').textContent = total;
+  document.getElementById('occUnique').textContent = seenDeviceIds.size;
+
+  const trendEl = document.getElementById('occTrend');
+  if (activeCount > prevOccupancy) { trendEl.textContent = '▲ rising'; trendEl.className = 'trend up'; }
+  else if (activeCount < prevOccupancy) { trendEl.textContent = '▼ falling'; trendEl.className = 'trend down'; }
+  else { trendEl.textContent = '● steady'; trendEl.className = 'trend flat'; }
+  prevOccupancy = activeCount;
+
+  if (dwellSamples.length) {
+    const avgMs = dwellSamples.reduce((a, b) => a + b, 0) / dwellSamples.length;
+    document.getElementById('statDwell').textContent = formatDuration(avgMs);
+  } else {
+    document.getElementById('statDwell').textContent = 'collecting…';
+  }
+  document.getElementById('statVisitors').textContent = seenDeviceIds.size;
+}
+
+function pruneStale(floor){
+  const now = Date.now();
+  const map = devicesByFloor[floor];
+  for (const [id, d] of map.entries()) {
+    if (now - d.lastSeen > STALE_TIMEOUT_MS) {
+      map.delete(id);
+      if (id === selectedDeviceId) clearSelection();
+    }
+  }
+}
+
+function formatDuration(ms){
+  const totalSec = Math.round(ms / 1000);
+  if (totalSec < 60) return `${totalSec}s`;
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${min}m ${sec}s`;
+}
+
+function updateRateStats(){
+  const cutoff = Date.now() - RATE_WINDOW_MS;
+  wsMsgTimestamps = wsMsgTimestamps.filter(t => t >= cutoff);
+  positionMsgTimestamps = positionMsgTimestamps.filter(t => t >= cutoff);
+
+  const windowSec = RATE_WINDOW_MS / 1000;
+  document.getElementById('statMqttRate').textContent = (wsMsgTimestamps.length / windowSec).toFixed(1);
+  document.getElementById('statUpdateRate').textContent = (positionMsgTimestamps.length / windowSec).toFixed(1);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   SYSTEM HEALTH STRIP + backend latency (measured, not simulated)
+   ════════════════════════════════════════════════════════════════════════ */
+
+async function pollHealth(){
+  const started = performance.now();
+  try {
+    const res = await fetch(`${API_BASE}/health`);
+    const data = await res.json();
+    const latencyMs = Math.round(performance.now() - started);
+    document.getElementById('statLatency').textContent = `${latencyMs}ms`;
+    document.getElementById('dotMqtt').classList.toggle('ok', !!data.mqtt_connected);
+    document.getElementById('dotRedis').classList.toggle('ok', !!data.redis_connected);
+    document.getElementById('dotDb').classList.toggle('ok', !!data.postgres_connected);
+  } catch {
+    document.getElementById('statLatency').textContent = 'timeout';
+    ['dotMqtt', 'dotRedis', 'dotDb'].forEach(id => document.getElementById(id).classList.remove('ok'));
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   DEVICE LIST + SELECTION
+   ════════════════════════════════════════════════════════════════════════ */
+
+function renderDeviceList(){
+  const list = document.getElementById('deviceList');
+  const all = Object.values(devicesByFloor)
+    .flatMap(map => [...map.values()])
+    .sort((a, b) => b.lastSeen - a.lastSeen);
+
+  if (all.length === 0) {
+    list.innerHTML = '<div class="empty-state">No active devices yet.<br>Run the simulator on floor 3 or 4.</div>';
+    return;
+  }
+
+  list.innerHTML = all.map(d => {
+    const ageSec = Math.max(0, Math.round((Date.now() - d.lastSeen) / 1000));
+    const sel = d.device_id === selectedDeviceId ? ' selected' : '';
+    const motion = d.raw.motion === 'walking' ? 'walking' : 'stationary';
+    return `
+      <div class="device-row${sel}" data-id="${d.device_id}">
+        <span class="motion-dot ${motion}"></span>
+        <span class="id">${d.device_id}</span>
+        <span class="floor-badge">L0${d.floor}</span>
+        <span class="coords">x ${d.target.x.toFixed(1)}  y ${d.target.y.toFixed(1)}</span>
+        <span class="updated">${ageSec}s ago</span>
+      </div>`;
+  }).join('');
+
+  list.querySelectorAll('.device-row').forEach(row => {
+    row.addEventListener('click', () => selectDevice(row.dataset.id));
+  });
+}
+
+function findDevice(deviceId){
+  for (const map of Object.values(devicesByFloor)) {
+    if (map.has(deviceId)) return map.get(deviceId);
+  }
+  return null;
+}
+
+function selectDevice(deviceId){
+  selectedDeviceId = deviceId;
+  updateSelectedPanel();
+  renderDeviceList();
+}
+
+function clearSelection(){
+  selectedDeviceId = null;
+  document.getElementById('selectedEmpty').style.display = 'block';
+  document.getElementById('selectedContent').style.display = 'none';
+  renderDeviceList();
+}
+
+const COMPASS_DIRS = ['E', 'NE', 'N', 'NW', 'W', 'SW', 'S', 'SE'];
+
+function updateSelectedPanel(){
+  const d = findDevice(selectedDeviceId);
+  if (!d) { clearSelection(); return; }
+
+  document.getElementById('selectedEmpty').style.display = 'none';
+  document.getElementById('selectedContent').style.display = 'block';
+  document.getElementById('selTitle').textContent = d.device_id;
+
+  const isWalking = d.raw.motion === 'walking';
+  const badge = document.getElementById('selMotionBadge');
+  badge.textContent = isWalking ? 'walking' : 'stationary';
+  badge.className = 'motion-badge ' + (isWalking ? 'walking' : 'stationary');
+
+  document.getElementById('selFloor').textContent = `Level 0${d.floor}`;
+  document.getElementById('selPos').textContent = `${d.target.x.toFixed(1)}, ${d.target.y.toFixed(1)} m`;
+  document.getElementById('selAccuracy').textContent = d.raw.accuracy ? `${d.raw.accuracy.toFixed(1)} m` : '—';
+
+  const dx = d.target.x - d.prev.x;
+  const dy = d.target.y - d.prev.y;
+  const dist = Math.hypot(dx, dy);
+  document.getElementById('selSpeed').textContent = `${(d.speedMps || 0).toFixed(2)} m/s`;
+  if (dist > 0.05) {
+    let angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (angle < 0) angle += 360;
+    const dir = COMPASS_DIRS[Math.round(angle / 45) % 8];
+    document.getElementById('selTrajectory').textContent = dir;
+  } else {
+    document.getElementById('selTrajectory').textContent = 'holding';
+  }
+
+  const rawRoom = d.raw.room_id;
+  if (rawRoom) {
+    const dims = floorsConfig[d.floor];
+    const rdir = (dims && dims.rooms) ? dims.rooms.find(r => r.id === rawRoom) : null;
+    document.getElementById('selRoom').textContent = rdir ? `${rawRoom} · ${rdir.name}` : rawRoom;
+  } else {
+    document.getElementById('selRoom').textContent = 'Corridor';
+  }
+  document.getElementById('selDwell').textContent = formatDuration(Date.now() - d.roomEnteredAt);
+
+  const status = statusByDevice[d.device_id];
+  document.getElementById('selBattery').textContent = status && status.battery != null ? `${status.battery}%` : '—';
+
+  const ageSec = Math.max(0, Math.round((Date.now() - d.lastSeen) / 1000));
+  document.getElementById('selAge').textContent = `${ageSec}s ago`;
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   RENDER LOOP — interpolated dots, trails, scale bar, compass
+   ════════════════════════════════════════════════════════════════════════ */
+
+function lerp(a, b, t){ return a + (b - a) * t; }
+
+function drawScaleBar(){
+  const dims = floorsConfig[activeFloor];
+  const mpc = dims.meters_per_cell;
+  const barMeters = mpc ? Math.max(5, Math.round(dims.cols * mpc * 0.1)) : 5;
+  const barCells = mpc ? barMeters / mpc : dims.cols * 0.08;
+
+  const x0 = dims.cols * 0.03;
+  const y0 = dims.rows * 0.92;
+
+  ctx.strokeStyle = '#E8DEC8';
+  ctx.fillStyle = '#E8DEC8';
+  ctx.lineWidth = dims.rows * 0.006;
+  ctx.beginPath();
+  ctx.moveTo(x0, y0);
+  ctx.lineTo(x0 + barCells, y0);
+  ctx.stroke();
+  [x0, x0 + barCells].forEach(x => {
+    ctx.beginPath();
+    ctx.moveTo(x, y0 - dims.rows * 0.015);
+    ctx.lineTo(x, y0 + dims.rows * 0.015);
+    ctx.stroke();
+  });
+
+  ctx.font = `${dims.rows * 0.045}px 'IBM Plex Mono', monospace`;
+  ctx.textBaseline = 'bottom';
+  ctx.fillText(mpc ? `${barMeters} m` : 'scale unset', x0, y0 - dims.rows * 0.02);
+}
+
+function drawCompass(){
+  const dims = floorsConfig[activeFloor];
+  const cx = dims.cols * 0.97;
+  const cy = dims.rows * 0.12;
+  const r = dims.rows * 0.08;
+
+  ctx.strokeStyle = '#E8DEC8';
+  ctx.lineWidth = dims.rows * 0.01;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + r);
+  ctx.lineTo(cx, cy - r);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - r);
+  ctx.lineTo(cx - r * 0.35, cy - r * 0.45);
+  ctx.moveTo(cx, cy - r);
+  ctx.lineTo(cx + r * 0.35, cy - r * 0.45);
+  ctx.stroke();
+
+  ctx.font = `${dims.rows * 0.05}px 'IBM Plex Mono', monospace`;
+  ctx.fillStyle = '#E8DEC8';
+  ctx.textAlign = 'center';
+  ctx.fillText('N', cx, cy - r - dims.rows * 0.02);
+  ctx.textAlign = 'left';
+}
+
+function drawDevices(){
+  const dims = floorsConfig[activeFloor];
+  const map = devicesByFloor[activeFloor];
+  const now = Date.now();
+
+  if (dims.meters_per_cell === null || dims.meters_per_cell === undefined) {
+    calibNote.style.display = 'block';
+    return;
+  }
+  calibNote.style.display = 'none';
+
+  for (const d of map.values()) {
+    const t = Math.min(1, (now - d.animStart) / 1000);
+    const x = lerp(d.prev.x, d.target.x, t);
+    const y = lerp(d.prev.y, d.target.y, t);
+    const cell = metersToCell(activeFloor, x, y);
+    if (!cell) continue;
+
+    const isSelected = d.device_id === selectedDeviceId;
+    const isWalking = d.raw.motion === 'walking';
+    const dotColor = isWalking ? '#2DD4A7' : '#F2A33C';
+    const dotColorRgb = isWalking ? '45, 212, 167' : '242, 163, 60';
+
+    // fading trail
+    if (d.trail.length > 1) {
+      for (let i = 1; i < d.trail.length; i++) {
+        const p0 = metersToCell(activeFloor, d.trail[i - 1].x, d.trail[i - 1].y);
+        const p1 = metersToCell(activeFloor, d.trail[i].x, d.trail[i].y);
+        if (!p0 || !p1) continue;
+        const alpha = (i / d.trail.length) * 0.35;
+        ctx.beginPath();
+        ctx.moveTo(p0.col, p0.row);
+        ctx.lineTo(p1.col, p1.row);
+        ctx.strokeStyle = `rgba(${dotColorRgb}, ${alpha})`;
+        ctx.lineWidth = dims.rows * 0.005;
+        ctx.stroke();
+      }
+    }
+
+    const accuracyCells = (d.target.accuracy || 1.0) / dims.meters_per_cell;
+
+    // accuracy halo
+    ctx.beginPath();
+    ctx.arc(cell.col, cell.row, accuracyCells, 0, 2 * Math.PI);
+    ctx.fillStyle = `rgba(${dotColorRgb}, 0.15)`;
+    ctx.fill();
+
+    // breathing pulse ring (only while actually moving — stationary devices hold steady)
+    if (isWalking) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 500);
+      ctx.beginPath();
+      ctx.arc(cell.col, cell.row, dims.rows * 0.012 * (1 + pulse * 0.6), 0, 2 * Math.PI);
+      ctx.strokeStyle = `rgba(${dotColorRgb}, ${0.5 - pulse * 0.3})`;
+      ctx.lineWidth = dims.rows * 0.004;
+      ctx.stroke();
+    }
+
+    // selection ring
+    if (isSelected) {
+      ctx.beginPath();
+      ctx.arc(cell.col, cell.row, dims.rows * 0.028, 0, 2 * Math.PI);
+      ctx.strokeStyle = '#F2EFE6';
+      ctx.lineWidth = dims.rows * 0.005;
+      ctx.stroke();
+    }
+
+    // core dot
+    ctx.beginPath();
+    ctx.arc(cell.col, cell.row, dims.rows * 0.012, 0, 2 * Math.PI);
+    ctx.fillStyle = dotColor;
+    ctx.fill();
+    ctx.strokeStyle = '#0B1220';
+    ctx.lineWidth = dims.rows * 0.0025;
+    ctx.stroke();
+
+    // label
+    ctx.font = `600 ${dims.rows * 0.042}px 'IBM Plex Mono', monospace`;
+    ctx.fillStyle = '#F2EFE6';
+    ctx.textAlign = 'center';
+    const shortId = d.device_id.split('-')[1] || d.device_id;
+    ctx.fillText(shortId, cell.col, cell.row - dims.rows * 0.032);
+    ctx.textAlign = 'left';
+  }
+}
+
+function renderFrame(){
+  if (!floorsConfig) { requestAnimationFrame(renderFrame); return; }
+  const dims = floorsConfig[activeFloor];
+  ctx.clearRect(0, 0, dims.cols, dims.rows);
+  if (heatmapEnabled) drawHeatmap();
+  drawAlertPulses();
+  drawDevices();
+  drawScaleBar();
+  drawCompass();
+  if (selectedDeviceId) updateSelectedPanel();
+  requestAnimationFrame(renderFrame);
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   CALIBRATION HOVER + CLICK-TO-SELECT (same screen->cell transform)
+   ════════════════════════════════════════════════════════════════════════ */
+
+canvas.addEventListener('mousemove', (e) => {
+  if (!calibToggle.checked) return;
+  const cell = screenToCell(e.clientX, e.clientY);
+  const mpc = floorsConfig[activeFloor].meters_per_cell;
+  const metersText = mpc
+    ? ` · x=${(cell.col * mpc).toFixed(2)}m y=${(cell.row * mpc).toFixed(2)}m`
+    : '';
+  calibReadout.textContent = `col ${cell.col.toFixed(1)}  row ${cell.row.toFixed(1)}${metersText}`;
+});
+
+canvas.addEventListener('click', (e) => {
+  const dims = floorsConfig[activeFloor];
+  if (dims.meters_per_cell === null || dims.meters_per_cell === undefined) return;
+
+  const clickCell = screenToCell(e.clientX, e.clientY);
+  const map = devicesByFloor[activeFloor];
+
+  let closest = null;
+  let closestDist = Infinity;
+  for (const d of map.values()) {
+    const cell = metersToCell(activeFloor, d.target.x, d.target.y);
+    if (!cell) continue;
+    const dist = Math.hypot(cell.col - clickCell.col, cell.row - clickCell.row);
+    if (dist < closestDist) { closestDist = dist; closest = d; }
+  }
+
+  const HIT_RADIUS_CELLS = dims.rows * 0.04;
+  if (closest && closestDist <= HIT_RADIUS_CELLS) {
+    selectDevice(closest.device_id);
+  } else {
+    clearSelection();
+  }
+});
+
+/* ════════════════════════════════════════════════════════════════════════
+   ANALYTICS — poll /analytics/floor, /analytics/heatmap, /analytics/rooms
+   Refreshed every ANALYTICS_POLL_MS and on each floor switch.
+   ════════════════════════════════════════════════════════════════════════ */
+
+async function fetchAnalytics(){
+  if (!activeFloor) return;
+  await Promise.all([
+    fetchOccupancyChart(),
+    fetchHeatmapData(),
+    fetchMostVisited(),
+    fetch24hSummary(),
+  ]);
+}
+
+async function fetch24hSummary(){
+  try {
+    const res = await fetch(`${API_BASE}/analytics/floor/${activeFloor}?minutes=1440`);
+    const data = await res.json();
+    const items = data.items || [];
+    if (items.length > 0) {
+      const counts = items.map(i => i.device_count);
+      const peak = Math.max(...counts);
+      const avg = counts.reduce((a, b) => a + b, 0) / counts.length;
+      document.getElementById('occPeak').textContent = peak;
+      document.getElementById('occAvg').textContent = avg.toFixed(1);
+    } else {
+      document.getElementById('occPeak').textContent = '—';
+      document.getElementById('occAvg').textContent = '—';
+    }
+  } catch { /* backend not up yet — keep prior values */ }
+}
+
+async function fetchOccupancyChart(){
+  document.getElementById('occChartFloorLabel').textContent = activeFloor;
+  try {
+    const res = await fetch(`${API_BASE}/analytics/floor/${activeFloor}?minutes=${ANALYTICS_WINDOW_MINUTES}`);
+    const data = await res.json();
+    renderOccupancyChart(data.items || []);
+  } catch { /* backend not up yet — chart stays empty */ }
+}
+
+function renderOccupancyChart(items){
+  const svg = document.getElementById('occupancyChart');
+  const empty = document.getElementById('occupancyChartEmpty');
+
+  if (!items.length) {
+    svg.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  svg.style.display = 'block';
+  empty.style.display = 'none';
+
+  const peak = Math.max(...items.map(d => d.device_count), 1);
+  const n = items.length;
+  const W = 100, H = 30;
+  const barW = Math.max(0.4, (W / n) - 0.3);
+  const COLOR_BAR = '#2DD4A7';
+  const COLOR_DIM = '#1C2D40';
+
+  let rects = '';
+  items.forEach((d, i) => {
+    const x = (i / n) * W;
+    const barH = (d.device_count / peak) * (H - 6);
+    const y = H - barH;
+    rects += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${barW.toFixed(2)}" height="${barH.toFixed(2)}" fill="${COLOR_BAR}" rx="0.3"/>`;
+  });
+  // x-axis baseline
+  rects += `<line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="${COLOR_DIM}" stroke-width="0.4"/>`;
+  // peak label
+  rects += `<text x="${W - 0.5}" y="4" font-family="IBM Plex Mono, monospace" font-size="3" fill="#93A0AE" text-anchor="end">peak ${peak}</text>`;
+
+  svg.innerHTML = rects;
+}
+
+async function fetchHeatmapData(){
+  await Promise.all([fetchRoomHeatmapData(), fetchCorridorHeatmapData()]);
+  updateHeatmapNote();
+}
+
+async function fetchRoomHeatmapData(){
+  try {
+    const res = await fetch(`${API_BASE}/analytics/heatmap?floor=${activeFloor}&minutes=${ANALYTICS_WINDOW_MINUTES}`);
+    const data = await res.json();
+    heatmapData = {};
+    (data.items || []).forEach(item => { heatmapData[item.room_id] = item.intensity; });
+    roomHeatmapHasData = (data.items || []).some(item => item.intensity > 0);
+  } catch {
+    heatmapData = {};
+    roomHeatmapHasData = false;
+  }
+}
+
+async function fetchCorridorHeatmapData(){
+  try {
+    const res = await fetch(`${API_BASE}/analytics/heatmap/corridor?floor=${activeFloor}&minutes=${ANALYTICS_WINDOW_MINUTES}`);
+    const data = await res.json();
+    corridorHeatmapData = {};
+    (data.items || []).forEach(item => { corridorHeatmapData[item.corridor_segment_id] = item.intensity; });
+    corridorHeatmapHasData = (data.items || []).some(item => item.intensity > 0);
+  } catch {
+    corridorHeatmapData = {};
+    corridorHeatmapHasData = false;
+  }
+}
+
+function updateHeatmapNote(){
+  const hasAnyData = roomHeatmapHasData || corridorHeatmapHasData;
+  heatmapNote.style.display = (heatmapEnabled && !hasAnyData) ? 'block' : 'none';
+}
+
+async function fetchMostVisited(){
+  try {
+    const res = await fetch(`${API_BASE}/analytics/rooms?floor=${activeFloor}&minutes=${ANALYTICS_WINDOW_MINUTES}&limit=8`);
+    const data = await res.json();
+    renderMostVisited(data.items || []);
+  } catch { /* stay silent until backend is up */ }
+}
+
+function renderMostVisited(items){
+  const el = document.getElementById('mostVisitedList');
+  if (!items.length) {
+    el.innerHTML = '<div class="occupancy-chart-empty">No room traffic yet.</div>';
+    return;
+  }
+  const peak = items[0].total_visits;
+  el.innerHTML = items.map((item, i) => {
+    const pct = peak > 0 ? (item.total_visits / peak * 100).toFixed(1) : '0';
+    return `
+      <div class="room-rank-row">
+        <span class="room-rank-pos">${i + 1}</span>
+        <span class="room-rank-name" title="${item.name}">${item.room_id} · ${item.name}</span>
+        <span class="room-rank-count">${item.total_visits}</span>
+        <div class="room-rank-bar-track">
+          <div class="room-rank-bar-fill" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderAlerts(){
+  const el = document.getElementById('alertsList');
+  const alerts = Object.values(activeAlerts);
+  if (!alerts.length) {
+    el.innerHTML = '<div class="occupancy-chart-empty">No active alerts.</div>';
+    return;
+  }
+  el.innerHTML = alerts.map(a => `
+    <div class="alert-row">
+      <div class="alert-title"><span class="alert-dot"></span>${a.room_name || a.room_id} · Level 0${a.floor}</div>
+      <div class="alert-detail">${a.count} people present · threshold ${a.threshold}</div>
+    </div>`).join('');
+}
+
+function drawAlertPulses(){
+  const dims = floorsConfig[activeFloor];
+  const rooms = dims.rooms || [];
+  if (!rooms.length || !Object.keys(activeAlerts).length) return;
+
+  const now = Date.now();
+  const pulse = 0.5 + 0.5 * Math.sin(now / 350); // faster than the device breathing pulse — reads as more urgent
+
+  Object.values(activeAlerts).forEach(a => {
+    if (String(a.floor) !== String(activeFloor)) return; // alert panel-list still shows it; canvas only draws the active floor
+    const room = rooms.find(r => r.id === a.room_id);
+    if (!room) return;
+
+    const w = room.col_end - room.col_start;
+    const h = room.row_end - room.row_start;
+
+    ctx.fillStyle = `rgba(226, 87, 76, ${(0.10 + pulse * 0.08).toFixed(2)})`;
+    ctx.fillRect(room.col_start, room.row_start, w, h);
+
+    ctx.strokeStyle = `rgba(226, 87, 76, ${(0.5 + pulse * 0.5).toFixed(2)})`;
+    ctx.lineWidth = dims.rows * (0.006 + pulse * 0.004);
+    ctx.strokeRect(room.col_start, room.row_start, w, h);
+  });
+}
+
+function drawHeatmap(){
+  const dims = floorsConfig[activeFloor];
+  const rooms = dims.rooms || [];
+  const corridorSegments = dims.corridor_segments || [];
+  if (!rooms.length && !corridorSegments.length) return;
+
+  const HEAT_COLORS = [
+    [45, 212, 167],    // cool  — var(--signal) green
+    [31, 169, 199],    // mid   — var(--zone-2) teal
+    [242, 163, 60],    // warm  — var(--zone-3) amber
+    [226, 87, 76],     // hot   — var(--danger) red
+  ];
+
+  function heatColor(intensity){
+    const t = Math.min(1, Math.max(0, intensity));
+    const seg = Math.min(HEAT_COLORS.length - 2, Math.floor(t * (HEAT_COLORS.length - 1)));
+    const local = t * (HEAT_COLORS.length - 1) - seg;
+    const [r1, g1, b1] = HEAT_COLORS[seg];
+    const [r2, g2, b2] = HEAT_COLORS[seg + 1];
+    const r = Math.round(r1 + (r2 - r1) * local);
+    const g = Math.round(g1 + (g2 - g1) * local);
+    const b = Math.round(b1 + (b2 - b1) * local);
+    return `rgba(${r},${g},${b},${(0.15 + intensity * 0.35).toFixed(2)})`;
+  }
+
+  rooms.forEach(room => {
+    const intensity = heatmapData[room.id] ?? 0;
+    if (intensity === 0) return;
+    ctx.fillStyle = heatColor(intensity);
+    ctx.fillRect(room.col_start, room.row_start,
+                 room.col_end - room.col_start,
+                 room.row_end - room.row_start);
+    // thin outline so a tinted room reads clearly against the floor plan
+    ctx.strokeStyle = heatColor(Math.min(1, intensity + 0.3));
+    ctx.lineWidth = dims.rows * 0.003;
+    ctx.strokeRect(room.col_start, room.row_start,
+                   room.col_end - room.col_start,
+                   room.row_end - room.row_start);
+  });
+
+  // Corridor tiles: the corridor's own floor surface, tinted the same way
+  // as rooms above (same color ramp, same "0 intensity = no paint" rule)
+  // so the two heatmaps read as one consistent crowding language, not two
+  // different visualizations glued together.
+  corridorSegments.forEach(segment => {
+    const intensity = corridorHeatmapData[segment.id] ?? 0;
+    if (intensity === 0) return;
+    ctx.fillStyle = heatColor(intensity);
+    ctx.fillRect(segment.col_start, segment.row_start,
+                 segment.col_end - segment.col_start,
+                 segment.row_end - segment.row_start);
+    ctx.strokeStyle = heatColor(Math.min(1, intensity + 0.3));
+    ctx.lineWidth = dims.rows * 0.003;
+    ctx.strokeRect(segment.col_start, segment.row_start,
+                   segment.col_end - segment.col_start,
+                   segment.row_end - segment.row_start);
+  });
+}
+
+/* ════════════════════════════════════════════════════════════════════════
+   BOOT
+   ════════════════════════════════════════════════════════════════════════ */
+
+boot();
+</script>
+</body>
+</html>

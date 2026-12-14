@@ -1,0 +1,14 @@
+data/raw/
+data/unlabelled/
+data/synthetic/
+data/beacons.json
+runs/
+*.keras
+*.tflite
+*.onnx
+*.npz
+__pycache__/
+.pytest_cache/
+
+# Training logs and generated CatBoost/TensorBoard artifacts
+catboost_info/
