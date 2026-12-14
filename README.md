@@ -81,15 +81,7 @@ the beacon dataset, the React Native mobile app, the Node.js backend and
 admin dashboard, the chatbot, and the recommendation engine. Results reported for those parts in
 the thesis cannot be reproduced from this repository.
 
-## Team
 
-- Adham Ashraf Salah
-- Basel Ahmed Dawoud
-- Remon Ehab Tadros
-- Yousef Magdy Elsayed
-- Yomna Tarek Elbaalawy
-
-Supervised by Assoc. Prof. Hatem Mohamed Mohamed Zakaria.
 
 ## Notes
 
